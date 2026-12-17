@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="id" data-theme="dark" data-dev-mode="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Backup ke Google Drive</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <section id="login-view" class="login-shell" aria-labelledby="login-heading">
+    <div class="login-topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </span>
+        <span class="brand-name">Arsip Backup Server</span>
+      </div>
+      <button type="button" id="login-theme-toggle" class="btn-secondary js-theme-toggle" aria-pressed="true">Mode terang</button>
+    </div>
+
+    <div class="login-card-wrap">
+      <div class="panel-card login-panel">
+        <div class="login-badge">Cadangan Otomatis</div>
+        <h1 id="login-heading">Masuk ke Panel Backup</h1>
+        <p class="muted-text">Masukkan kata sandi untuk mengelola cadangan data ke Google Drive.</p>
+        <form id="login-form" class="stack-form" novalidate>
+          <div class="field">
+            <label for="login-password">Kata sandi</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi">
+          </div>
+          <div id="login-error" class="alert alert-danger" role="alert" hidden></div>
+          <div class="form-actions">
+            <button type="submit" id="login-submit" class="btn-primary btn-full">Masuk ke Panel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-view" class="app-shell" hidden>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <aside id="site-sidebar" class="sidebar" aria-label="Sidebar navigasi">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <span class="brand-name">Arsip Backup Server</span>
+          <span class="brand-sub">Cadangan Otomatis</span>
+        </div>
+      </div>
+
+      <nav id="site-nav" class="site-nav" aria-label="Bagian panel">
+        <a href="#ringkasan" class="nav-link is-active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>Ringkasan</span>
+        </a>
+        <a href="#koneksi" class="nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+          <span>Google Drive</span>
+        </a>
+        <a href="#pengaturan" class="nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/>
+            <path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+            <path d="M12 2v2"/>
+            <path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/>
+            <path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/>
+            <path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/>
+            <path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span>Pengaturan</span>
+        </a>
+        <a href="#riwayat" class="nav-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15 15"/>
+          </svg>
+          <span>Riwayat Backup</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="safeguard-card">
+          <div class="safeguard-title">Berjalan Ringan</div>
+          <div class="safeguard-desc">Proses backup otomatis diatur agar tidak memperlambat kerja sistem.</div>
+          <div class="safeguard-meta mono-val dev-only">CPU 0.50 | RAM 256M | nice 19 | ionice 7</div>
+        </div>
+        <button type="button" id="dev-mode-toggle" class="btn-dev-toggle" aria-pressed="false">
+          <span class="dev-dot" aria-hidden="true"></span>
+          <span id="dev-mode-label">Mode Developer: Mati</span>
+        </button>
+        <div class="sidebar-actions">
+          <button type="button" id="theme-toggle" class="btn-secondary js-theme-toggle" aria-pressed="true">Mode terang</button>
+          <button type="button" id="logout-btn" class="btn-secondary" hidden>Keluar</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="mobile-topbar">
+        <button type="button" id="nav-toggle" class="btn-secondary nav-toggle" aria-expanded="false" aria-controls="site-sidebar">Menu</button>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+          </span>
+          <span class="brand-name">Arsip Backup Server</span>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content">
+        <div class="page-topbar">
+          <div class="page-title-group">
+            <h1>Panel Backup ke Google Drive</h1>
+            <p class="page-lead">Cadangkan seluruh folder kerja ke Google Drive secara otomatis dan aman.</p>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" id="hero-refresh-btn" class="btn-secondary">Segarkan</button>
+            <button type="button" id="hero-run-now-btn" class="btn-primary">Backup Sekarang</button>
+          </div>
+        </div>
+
+        <div id="default-pw-banner" class="alert alert-warn" role="status" hidden>
+          Panel masih menggunakan kata sandi bawaan. Hubungi admin untuk mengganti kata sandi sebelum digunakan.
+        </div>
+
+        <section id="ringkasan" class="kpi-grid" aria-label="Ringkasan status">
+          <article class="kpi-card">
+            <div class="kpi-label">
+              <span id="kpi-drive-dot" class="status-dot dot-warn" aria-hidden="true"></span>
+              <span>Status Google Drive</span>
+            </div>
+            <div id="kpi-drive-value" class="kpi-value">-</div>
+            <div id="kpi-drive-sub" class="kpi-sub">Menunggu status</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-label">Jadwal Backup</div>
+            <div id="kpi-cron-value" class="kpi-value">-</div>
+            <div id="kpi-cron-sub" class="kpi-sub">Berjalan otomatis</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-label">Folder Dicadangkan</div>
+            <div id="kpi-projects-value" class="kpi-value">0 folder</div>
+            <div id="kpi-projects-sub" class="kpi-sub">Digabung jadi 1 file</div>
+          </article>
+
+          <article class="kpi-card">
+            <div class="kpi-label">Backup Terakhir</div>
+            <div id="kpi-last-value" class="kpi-value">Belum ada</div>
+            <div id="kpi-last-sub" class="kpi-sub">-</div>
+          </article>
+        </section>
+
+        <div class="bento-two-col">
+          <section id="koneksi" class="panel-card" aria-labelledby="koneksi-heading">
+            <div class="section-head">
+              <h2 id="koneksi-heading">Akun Google Drive</h2>
+              <span id="drive-status-badge" class="status-badge status-warn">Memeriksa...</span>
+            </div>
+
+            <div class="inset-panel">
+              <div class="ticket-row">
+                <span class="ticket-label">Folder tujuan</span>
+                <span id="active-remote-readout" class="mono-val">-</span>
+              </div>
+              <div class="ticket-row">
+                <span class="ticket-label">Ruang Google Drive</span>
+                <span id="quota-readout" class="mono-val">Belum diperiksa</span>
+              </div>
+              <div class="ticket-row dev-only">
+                <span class="ticket-label">Tujuan lengkap (RCLONE_REMOTE)</span>
+                <span id="dev-remote-readout" class="mono-val">-</span>
+              </div>
+              <div class="ticket-row dev-only">
+                <span class="ticket-label">Remote terdaftar</span>
+                <span id="registered-remotes-readout" class="mono-val">-</span>
+              </div>
+            </div>
+
+            <div id="drive-feedback" class="alert" role="status" hidden></div>
+
+            <div class="action-bar-compact">
+              <button type="button" id="open-oauth-btn" class="btn-primary">Sambungkan Google Drive</button>
+              <button type="button" id="test-remote-btn" class="btn-secondary">Periksa Koneksi</button>
+              <button type="button" id="disconnect-remote-btn" class="btn-danger" hidden>Putus Koneksi</button>
+            </div>
+            <p class="helper-note">Backup akan otomatis dikirim ke akun Google Drive yang tersambung.</p>
+            <p class="helper-note dev-only">Otorisasi via rclone OAuth tersimpan di <code>/config/rclone.conf</code>.</p>
+          </section>
+
+          <section class="panel-card" aria-labelledby="projects-heading">
+            <div class="section-head">
+              <h2 id="projects-heading">Folder yang Dicadangkan <code class="dev-only">/projects</code></h2>
+              <span id="archive-target-pill" class="status-badge status-neutral mono-val dev-only">projects-backup.tar.gz</span>
+            </div>
+            <p class="muted-text">Semua folder di bawah ini digabung menjadi satu file cadangan.</p>
+            <div id="projects-state" class="state-box" aria-live="polite">Memuat daftar folder...</div>
+            <ul id="projects-list" class="projects-list" hidden></ul>
+          </section>
+        </div>
+
+        <section id="pengaturan" class="panel-card" aria-labelledby="pengaturan-heading">
+          <div class="section-head">
+            <h2 id="pengaturan-heading">Pengaturan Backup</h2>
+          </div>
+
+          <form id="settings-form" class="stack-form" novalidate>
+            <div class="field-grid">
+              <div class="field">
+                <label for="cfg-simple-time">Jam Backup Harian</label>
+                <input id="cfg-simple-time" type="time" value="01:00">
+              </div>
+              <div class="field">
+                <label for="cfg-simple-folder">Nama Folder di Google Drive</label>
+                <input id="cfg-simple-folder" type="text" placeholder="backup-server">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cfg-trash">File Cadangan Lama</label>
+              <select id="cfg-trash" name="RCLONE_DRIVE_USE_TRASH">
+                <option value="false">Ganti file lama langsung (Google Drive tidak penuh)</option>
+                <option value="true">Simpan file lama ke Sampah Google Drive</option>
+              </select>
+            </div>
+
+            <div class="dev-section dev-only">
+              <div class="dev-section-head">
+                <span class="dev-section-title">Pengaturan Teknis (Mode Developer)</span>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="cfg-remote">Tujuan Remote &amp; Folder (<code>RCLONE_REMOTE</code>)</label>
+                  <input id="cfg-remote" name="RCLONE_REMOTE" type="text" required placeholder="gdrive:backup-server">
+                </div>
+                <div class="field">
+                  <label for="cfg-archive">Nama File Arsip Tunggal (<code>ARCHIVE_NAME</code>)</label>
+                  <input id="cfg-archive" name="ARCHIVE_NAME" type="text" required placeholder="projects-backup.tar.gz">
+                </div>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="cfg-cron">Jadwal Harian Cron (<code>CRON_SCHEDULE</code>)</label>
+                  <input id="cfg-cron" name="CRON_SCHEDULE" type="text" required placeholder="0 1 * * *">
+                </div>
+                <div class="field">
+                  <label for="cfg-bwlimit">Batas Kecepatan Unggah (<code>BWLIMIT</code>)</label>
+                  <input id="cfg-bwlimit" name="BWLIMIT" type="text" required placeholder="10M">
+                </div>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="cfg-gzip">Level Kompresi Gzip (<code>GZIP_LEVEL</code>)</label>
+                  <select id="cfg-gzip" name="GZIP_LEVEL">
+                    <option value="1">1 (Paling ringan CPU, disarankan)</option>
+                    <option value="3">3 (Seimbang cepat)</option>
+                    <option value="6">6 (Standar)</option>
+                    <option value="9">9 (Paling padat, CPU tinggi)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cfg-excludes">Pola Pengecualian (<code>EXCLUDE_PATTERNS</code>, pisah koma)</label>
+                  <input id="cfg-excludes" name="EXCLUDE_PATTERNS" type="text" placeholder=".git,node_modules,__pycache__">
+                </div>
+              </div>
+            </div>
+
+            <div id="settings-feedback" class="alert" role="status" hidden></div>
+            <div class="form-actions">
+              <button type="submit" id="save-settings-btn" class="btn-primary">Simpan Pengaturan</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="riwayat" class="panel-card" aria-labelledby="riwayat-heading">
+          <div class="section-head">
+            <h2 id="riwayat-heading">Riwayat Backup</h2>
+            <span id="job-status-badge" class="status-badge status-neutral">Belum ada riwayat</span>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" id="run-dry-btn" class="btn-secondary">Coba Simulasi</button>
+          </div>
+
+          <div id="job-feedback" class="alert" role="status" hidden></div>
+
+          <div class="receipt-strip">
+            <div class="receipt-cell">
+              <span class="ticket-label">Waktu terakhir</span>
+              <span id="last-time-val" class="mono-val">-</span>
+            </div>
+            <div class="receipt-cell">
+              <span class="ticket-label">Jenis</span>
+              <span id="last-mode-val">-</span>
+            </div>
+            <div class="receipt-cell">
+              <span class="ticket-label">Ukuran file</span>
+              <span id="last-size-val" class="mono-val">-</span>
+            </div>
+            <div class="receipt-cell">
+              <span class="ticket-label">Hasil</span>
+              <span id="last-msg-val">-</span>
+            </div>
+          </div>
+
+          <div class="dev-section dev-only">
+            <div class="terminal-wrap">
+              <div class="terminal-head">
+                <span class="mono-val">last-backup.log</span>
+                <span class="terminal-tag">Log Developer</span>
+              </div>
+              <div id="log-state" class="state-box" hidden></div>
+              <pre id="log-output" class="log-viewer" tabindex="0" aria-label="Catatan log backup terakhir"></pre>
+            </div>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p>Backup berjalan otomatis sesuai jadwal tanpa mengganggu kinerja sistem.</p>
+          <p class="dev-only mono-val">supercronic | nice 19 | ionice 7 | penimpaan 2 tahap</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="oauth-dialog" class="modal-dialog" aria-labelledby="oauth-title">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h2 id="oauth-title">Sambungkan Akun Google Drive</h2>
+        <button type="button" id="oauth-close-btn" class="btn-secondary" aria-label="Tutup dialog">Tutup</button>
+      </div>
+
+      <div id="oauth-env-banner" class="alert alert-ok" role="status" hidden></div>
+      <div id="oauth-env-dev-detail" class="helper-note mono-val dev-only"></div>
+
+      <p class="muted-text">Klik tombol di bawah untuk membuat tautan login, lalu masuk dengan akun Google Anda dan izinkan akses penyimpanan.</p>
+
+      <form id="oauth-start-form" class="stack-form">
+        <details class="ssh-fallback dev-only">
+          <summary>Pengaturan OAuth &amp; Panduan Google Cloud (Developer)</summary>
+          <div class="advanced-body">
+            <div class="field-grid">
+              <div class="field">
+                <label for="oauth-remote-name">Nama Remote</label>
+                <input id="oauth-remote-name" type="text" value="gdrive" required pattern="[A-Za-z0-9_\-]{1,32}">
+              </div>
+              <div class="field">
+                <label for="oauth-scope">Izin Akses Google Drive</label>
+                <select id="oauth-scope">
+                  <option value="drive.file">drive.file (Hanya folder backup ini, disarankan)</option>
+                  <option value="drive">drive (Akses penuh Google Drive)</option>
+                </select>
+              </div>
+            </div>
+            <ol class="guide-list">
+              <li>Buka <code>console.cloud.google.com</code>, buat project baru, lalu aktifkan <strong>Google Drive API</strong> di menu <em>APIs &amp; Services &gt; Library</em>.</li>
+              <li>Buka <em>Google Auth Platform / OAuth consent screen</em>, pilih <em>External</em> (status <em>Testing</em>), lalu tambahkan alamat Gmail pada bagian <strong>Test users</strong>.</li>
+              <li>Buka menu <em>Clients / Credentials</em>, klik <em>Create Credentials &gt; OAuth client ID</em>, pilih tipe aplikasi <strong>Desktop app</strong>.</li>
+              <li>Salin <strong>Client ID</strong> dan <strong>Client Secret</strong> ke berkas <code>.env</code> (<code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code>), lalu jalankan <code>docker compose up -d backup</code>.</li>
+            </ol>
+          </div>
+        </details>
+        <div class="form-actions">
+          <button type="submit" id="oauth-generate-btn" class="btn-primary">Buat Tautan Login Google</button>
+        </div>
+      </form>
+
+      <div id="oauth-step-2" class="oauth-step" hidden>
+        <div id="oauth-status-box" class="alert alert-warn" role="status">Menyiapkan tautan login Google...</div>
+        <div class="oauth-link-row">
+          <a id="oauth-open-link" class="btn-primary" href="#koneksi" target="_blank" rel="noopener noreferrer" hidden>Buka Halaman Login Google</a>
+        </div>
+
+        <details class="ssh-fallback dev-only">
+          <summary>Koneksi lewat SSH tanpa port 53682? Tempel URL callback</summary>
+          <form id="oauth-callback-form" class="stack-form">
+            <div class="field">
+              <label for="callback-url-input">URL hasil redirect dari browser</label>
+              <input id="callback-url-input" type="url" placeholder="http://127.0.0.1:53682/?state=...&amp;code=...">
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-secondary">Kirim URL Callback</button>
+            </div>
+          </form>
+        </details>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal-dialog" aria-labelledby="confirm-title">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h2 id="confirm-title">Putus Koneksi Google Drive?</h2>
+        <button type="button" id="confirm-cancel-btn" class="btn-secondary">Batal</button>
+      </div>
+      <p id="confirm-body">Akun Google Drive akan dilepas dari panel ini. File backup yang sudah tersimpan di Google Drive tetap aman dan tidak terhapus.</p>
+      <div class="form-actions">
+        <button type="button" id="confirm-proceed-btn" class="btn-danger">Ya, Putus Koneksi</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dev-pin-dialog" class="modal-dialog" aria-labelledby="dev-pin-title">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <h2 id="dev-pin-title">Aktifkan Mode Developer</h2>
+        <button type="button" id="dev-pin-cancel-btn" class="btn-secondary">Batal</button>
+      </div>
+      <p class="muted-text">Masukkan PIN Mode Developer untuk membuka pengaturan teknis dan log sistem.</p>
+      <form id="dev-pin-form" class="stack-form" novalidate>
+        <div class="field">
+          <label for="dev-pin-input">PIN Mode Developer</label>
+          <input id="dev-pin-input" type="password" inputmode="numeric" autocomplete="off" required placeholder="Masukkan PIN">
+        </div>
+        <div id="dev-pin-error" class="alert alert-danger" role="alert" hidden></div>
+        <div class="form-actions">
+          <button type="submit" id="dev-pin-submit-btn" class="btn-primary">Aktifkan Mode Developer</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

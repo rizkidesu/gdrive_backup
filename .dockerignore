@@ -1,0 +1,12 @@
+.git
+.gitignore
+README.md
+.env
+.env.*
+!.env.example
+config/
+test-data/
+staging/
+*.dump
+*.tar.gz
+*.log

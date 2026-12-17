@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+client_secret*.json
+config/rclone/
+test-data/
+restore-tmp/
+staging/
+__pycache__/
+*.py[cod]
+*.dump
+*.tar.gz
+*.log
+*.bak*

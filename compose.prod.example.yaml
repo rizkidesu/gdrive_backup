@@ -1,0 +1,38 @@
+# Production Compose example: mount project folders (x, y, z) into /projects/*:ro
+# Copy to compose.yaml on the server and configure .env from .env.example.
+# Warning: avoid raw-copying live running database data directories (e.g. active postgresql/data);
+# dump databases separately or exclude them via EXCLUDE_PATTERNS.
+
+services:
+  backup:
+    build:
+      context: .
+      target: runtime
+    user: "${BACKUP_UID:-1000}:${BACKUP_GID:-1000}"
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PROJECTS_DIR: /projects
+      GZIP_LEVEL: ${GZIP_LEVEL:-1}
+      BWLIMIT: ${BWLIMIT:-10M}
+      RCLONE_BUFFER_SIZE: ${RCLONE_BUFFER_SIZE:-8M}
+      RCLONE_DRIVE_CHUNK_SIZE: ${RCLONE_DRIVE_CHUNK_SIZE:-16M}
+      WEB_ENABLED: ${WEB_ENABLED:-true}
+      WEB_PORT: ${WEB_PORT:-8085}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8085}:8085"
+      - "127.0.0.1:53682:53682"
+    cpu_shares: 128
+    deploy:
+      resources:
+        limits:
+          cpus: "${BACKUP_CPU_LIMIT:-0.50}"
+          memory: "${BACKUP_MEM_LIMIT:-256M}"
+    volumes:
+      # Mount directory (not single file) so rclone can atomically refresh OAuth tokens
+      - ./config/rclone:/config
+      # Replace with your actual project folder paths on the server:
+      - /path/to/projek-x:/projects/projek-x:ro
+      - /path/to/projek-y:/projects/projek-y:ro
+      - /path/to/projek-z:/projects/projek-z:ro
